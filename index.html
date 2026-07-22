@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác minh bảo mật</title>
+<style>
+  * { box-sizing:border-box; }
+  html, body {
+    margin:0; height:100%;
+    background:#0d0f14;
+    color:#e9e7e2;
+    font-family: Arial, sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card {
+    background:#161822;
+    border:1px solid #2a2e3d;
+    border-radius:18px;
+    padding:38px 34px;
+    max-width:400px; width:88vw;
+    text-align:center;
+    box-shadow:0 30px 60px rgba(0,0,0,.45);
+  }
+  .badge {
+    display:inline-block;
+    font-family:'Courier New', monospace;
+    font-size:11px; letter-spacing:1.5px;
+    color:#ff3b30;
+    background:rgba(255,59,48,.1);
+    border:1px solid #7a1d18;
+    padding:4px 10px; border-radius:999px;
+    margin-bottom:16px;
+  }
+  .card h1 { font-size:21px; margin:0 0 8px; }
+  .card p  { color:#8a8fa3; font-size:13.5px; margin:0 0 26px; }
+
+  #btn {
+    width:100%;
+    padding:16px 20px;
+    font-size:16px; font-weight:bold;
+    border:none; border-radius:12px;
+    background:#4fd1c5;
+    color:#06251f;
+    cursor:pointer;
+    transition: transform .08s ease;
+  }
+  #btn:active { transform:scale(.97); }
+
+  /* Dòng báo lỗi duy nhất, nút KHÔNG đổi chữ */
+  #hint {
+    font-size:13px;
+    color:#ff5c50;
+    margin-top:14px;
+    min-height:16px;
+    font-weight:bold;
+  }
+
+  /* ================= JUMPSCARE OVERLAY ================= */
+  #scare {
+    position:fixed; inset:0; background:#000;
+    display:none; align-items:center; justify-content:center;
+    flex-direction:column;
+    z-index:9999;
+  }
+  #scare.active { display:flex; animation:flashbg .08s steps(1) infinite; }
+  @keyframes flashbg { 0%{background:#ff0000;} 50%{background:#000;} 100%{background:#ff0000;} }
+
+  #scareImg {
+    max-width:80vw; max-height:70vh;
+    border-radius:8px;
+    animation:pulse .12s infinite alternate, shake .06s infinite;
+    filter:drop-shadow(0 0 40px red);
+  }
+  @keyframes pulse { from{transform:scale(1);} to{transform:scale(1.22);} }
+  @keyframes shake {
+    0%{margin-left:0;} 25%{margin-left:-20px;} 50%{margin-left:0;}
+    75%{margin-left:20px;} 100%{margin-left:0;}
+  }
+  #scaretext {
+    margin-top:18px; color:#fff;
+    font-family:'Courier New', monospace;
+    font-size:24px; font-weight:bold; letter-spacing:4px;
+    text-shadow:0 0 10px red;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="badge">SYSTEM CHECK</div>
+  <h1>Xác minh bạn không phải robot</h1>
+  <p>Nhấn nút bên dưới để hoàn tất xác minh và tiếp tục.</p>
+  <button id="btn">Bấm vào đây đi</button>
+  <div id="hint"></div>
+</div>
+
+<div id="scare">
+  <!-- ============================================================
+       ẢNH JUMPSCARE — THAY DÒNG src="scare.jpg" BÊN DƯỚI
+       Cách dùng:
+       1. Bỏ file ảnh (vd: scare.jpg) vào CÙNG THƯ MỤC với file html này
+       2. Sửa src="scare.jpg" thành đúng tên file ảnh của bạn
+          (có thể dùng .jpg .png .gif đều được)
+  ============================================================= -->
+  <img id="scareImg" src="scare.jpg" alt="">
+  <div id="scaretext">GOTCHA!</div>
+</div>
+
+<script>
+  const btn = document.getElementById("btn");
+  const hint = document.getElementById("hint");
+  const overlay = document.getElementById("scare");
+
+  // ====================== CUSTOM: SỐ LẦN BẤM ======================
+  const maxClicks = 10;   // đổi số này nếu muốn nhiều/ít lần bấm hơn
+
+  // ====================== CUSTOM: FILE ÂM THANH ======================
+  // Bỏ file âm thanh (vd: scare.mp3) vào CÙNG THƯ MỤC với file html này
+  // rồi sửa đường dẫn bên dưới cho đúng tên file của bạn.
+  const soundFile = "scare.mp3";
+  // =====================================================================
+
+  let count = 0;
+
+  function playScare() {
+    const audio = new Audio(soundFile);
+    audio.play().catch(() => {});
+  }
+
+  function triggerScare() {
+    overlay.classList.add("active");
+    playScare();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+
+    setTimeout(() => {
+      overlay.classList.remove("active");
+      hint.textContent = "";
+      count = 0;
+    }, 2500);
+  }
+
+  btn.addEventListener("click", () => {
+    count++;
+    if (count < maxClicks) {
+      hint.textContent = "Lỗi, thử lại (" + count + "/" + maxClicks + ")";
+    } else {
+      triggerScare();
+    }
+  });
+</script>
+
+</body>
+</html>
